@@ -93,10 +93,10 @@ main,footer,.nav{position:relative;z-index:2}
 
 /* split letters, blur to sharp */
 .wd{display:inline-block;white-space:nowrap}
-.fx .split .ch{display:inline-block;opacity:0;transform:translateY(.4em) rotate(4deg);filter:blur(8px);animation:ch .9s var(--enter) forwards;animation-delay:calc(var(--i) * 32ms + var(--d,0ms))}
-@keyframes ch{to{opacity:1;transform:none;filter:blur(0)}}
-.fx .up{opacity:0;transform:translateY(16px);animation:up .7s var(--enter) forwards;animation-delay:var(--d,0ms)}
-@keyframes up{to{opacity:1;transform:none}}
+.fx .split .ch{display:inline-block;animation:ch .9s var(--enter) backwards;animation-delay:calc(var(--i) * 32ms + var(--d,0ms))}
+@keyframes ch{from{opacity:0;transform:translateY(.4em) rotate(4deg);filter:blur(8px)}}
+.fx .up{animation:up .7s var(--enter) backwards;animation-delay:var(--d,0ms)}
+@keyframes up{from{opacity:0;transform:translateY(16px)}}
 
 /* ───────── hero ───────── */
 .hero{min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;padding-block:120px clamp(40px,8vh,80px)}
@@ -252,9 +252,7 @@ footer a{text-decoration:none}
   *,*::before,*::after{animation:none!important;transition-property:opacity,color,background-color!important}
 }
 </style>
-<script type="importmap">
-{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
-</script>
+<link rel="modulepreload" href="glass/three-160.min.js">
 </head>
 <body>
 <a class="skip" href="#simulator">Skip to work</a>
@@ -299,7 +297,7 @@ footer a{text-decoration:none}
         <p class="label">Depth 0 to 30 mm · in development</p>
         <h2 class="scr">Inside the simulator</h2>
         <p>A commercial coronary angiography trainer for a large international medical company. I write the Unity software behind it.</p>
-        <figure class="film"><video data-rate="1.25" src="media/angio.mp4" poster="media/angio.png" muted loop playsinline preload="metadata" aria-label="X-ray-style view of a catheter and contrast flow in the simulator"></video></figure>
+        <figure class="film"><video data-rate="1.25" data-src="media/angio.mp4" data-poster="media/angio.png" muted loop playsinline preload="none" aria-label="X-ray-style view of a catheter and contrast flow in the simulator"></video></figure>
         <dl class="specs">
           <div><dt>Hardware</dt><dd>Device detection, live control data, calibration, catheter and guidewire motion in sync with the unit.</dd></div>
           <div><dt>Imaging</dt><dd>X-ray-style rendering with contrast flow, DSA road-mapping, breathing and heartbeat.</dd></div>
@@ -476,10 +474,19 @@ $$('[data-odo]').forEach(function(el){
 /* headings decode out of noise */
 var GLYPHS='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789<>/#%';
 function scramble(el){
+  // The random glyphs wrap differently. Keep the final title in flow so
+  // changing their width never shifts the rest of the page or the camera.
   var fin=el.dataset.text,f=0,total=28;
+  var overlay=document.createElement('span');
+  overlay.setAttribute('aria-hidden','true');
+  overlay.style.cssText='position:absolute;inset:0;visibility:visible;text-wrap:balance';
+  el.style.position='relative';el.style.visibility='hidden';el.appendChild(overlay);
+  var text=document.createTextNode('');overlay.appendChild(text);
   (function step(){f++;var out='';
     for(var i=0;i<fin.length;i++){var ok=i<(f/total)*fin.length*1.25-2;out+=fin[i]===' '?' ':ok?fin[i]:GLYPHS[Math.random()*GLYPHS.length|0]}
-    el.textContent=out;if(f<total+4)requestAnimationFrame(step);else el.textContent=fin})();
+    if(out!==fin&&f<total+4){text.data=out;requestAnimationFrame(step)}
+    else{overlay.remove();el.style.visibility='';el.style.position=''}
+  })();
 }
 $$('.scr').forEach(function(h){h.dataset.text=h.textContent;h.setAttribute('aria-label',h.textContent)});
 
@@ -490,20 +497,28 @@ if('IntersectionObserver' in window&&!reduce){
 }else $$('.card,.split.later').forEach(function(c){c.classList.add('in')});
 
 /* manifesto + nav progress */
+var pageHeight,manTop,manHeight;
 var prog=$('#progress'),lnks=$$('.nav .lnk'),secs=$$('main section[id]'),secTops=[],curSec;
 /* section offsets are read once per resize, not on every scroll frame (that forced a layout each time) */
-function measureSecs(){secTops=secs.map(function(s){return s.getBoundingClientRect().top+scrollY})}
+function measureSecs(){
+  pageHeight=root.scrollHeight;
+  var rect=man.getBoundingClientRect();
+  manTop=rect.top+scrollY;manHeight=rect.height;
+  secTops=secs.map(function(s){return s.getBoundingClientRect().top+scrollY});
+}
 function frame(){
-  var H=innerHeight,max=root.scrollHeight-H;
+  var H=innerHeight,max=pageHeight-H;
   prog.style.transform='scaleX('+(max>0?clamp(scrollY/max,0,1):0).toFixed(4)+')';
-  var r=man.getBoundingClientRect();
-  if(!reduce&&r.bottom>-H*.2&&r.top<H*1.2){var p=clamp((H*.85-r.top)/(r.height+H*.25),0,1),n=words.length;
+  var top=manTop-scrollY;
+  if(!reduce&&top+manHeight>-H*.2&&top<H*1.2){var p=clamp((H*.85-top)/(manHeight+H*.25),0,1),n=words.length;
     for(var i=0;i<n;i++){var a=(.12+.88*clamp(p*n*1.1-i,0,1)).toFixed(3);if(words[i]._a!==a){words[i]._a=a;words[i].style.opacity=a}}}
   var y=scrollY+H*.45,cur=null;for(var k=0;k<secTops.length;k++)if(secTops[k]<=y)cur=secs[k].id;
   if(cur!==curSec){curSec=cur;lnks.forEach(function(l){if(l.getAttribute('href')==='#'+cur)l.setAttribute('aria-current','true');else l.removeAttribute('aria-current')})}
 }
 var tick=false;addEventListener('scroll',function(){if(!tick){tick=true;requestAnimationFrame(function(){tick=false;frame()})}},{passive:true});
 addEventListener('resize',function(){measureSecs();frame()});addEventListener('load',function(){measureSecs();frame()});measureSecs();frame();
+
+if('ResizeObserver' in window)new ResizeObserver(function(){measureSecs();frame()}).observe(document.body);
 
 /* inject: the 3D layer listens; the HUD counts millilitres */
 var ml=0;
@@ -525,10 +540,21 @@ if(fine&&!reduce){
 
 /* videos play only while visible */
 if('IntersectionObserver' in window){
+  function loadFilm(v){
+    if(v.src)return;
+    v.poster=v.dataset.poster;v.preload='auto';v.src=v.dataset.src;
+  }
+  var preload=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(!e.isIntersecting)return;
+      var v=e.target;preload.unobserve(v);
+      loadFilm(v);
+    });
+  },{rootMargin:'800px 0px'});
   var vo=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target;
-    if(e.isIntersecting){if(v.dataset.rate)v.playbackRate=+v.dataset.rate;if(reduce)v.controls=true;else{var pp=v.play();if(pp&&pp.catch)pp.catch(function(){})}}else v.pause()})},{threshold:.2});
-  $$('video').forEach(function(v){vo.observe(v)});
-}
+    if(e.isIntersecting){loadFilm(v);if(v.dataset.rate)v.playbackRate=+v.dataset.rate;if(reduce)v.controls=true;else{var pp=v.play();if(pp&&pp.catch)pp.catch(function(){})}}else v.pause()})},{threshold:.2});
+  $$('video').forEach(function(v){preload.observe(v);vo.observe(v)});
+}else $$('video').forEach(function(v){v.src=v.dataset.src;v.poster=v.dataset.poster;v.controls=true});
 
 /* copy email */
 var copy=$('#copy');
@@ -540,17 +566,12 @@ copy.addEventListener('click',function(){var em=copy.getAttribute('data-email');
 
 <!-- the coronary tree, the dive and the flight through the artery -->
 <script type="module">
-import * as THREE from 'three';
-import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
-import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
-import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
-import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
-import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import * as THREE from './glass/three-160.min.js';
 
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SNAP=/[?&]snap/.test(location.search);
 const small=innerWidth<861;
-const FF=/firefox/i.test(navigator.userAgent);
+
 const Q=new URLSearchParams(location.search);
 const canvas=document.getElementById('gl');
 let renderer;
@@ -558,7 +579,8 @@ try{renderer=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:'hi
 const BUDGET=4e6;
 function budgetDpr(){const d=Math.min(devicePixelRatio||1,1.5);return Math.max(.5,Math.min(d,Math.sqrt(BUDGET/(innerWidth*innerHeight))))}
 let DPR_MAX=Q.has('dpr')?+Q.get('dpr'):budgetDpr();
-let dprScale=1,useBloom=!Q.has('nobloom'),slowSecs=0;renderer.setPixelRatio(DPR_MAX);
+let dprScale=1;
+const useBloom=!Q.has('nobloom');
 renderer.setClearColor(0x04060a,1);
 
 const scene=new THREE.Scene();
@@ -569,21 +591,26 @@ let seed=11;const R=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^see
 
 /* ── tube with tapering radius and a "distance from the ostium" attribute ── */
 function tube(curve,segs,radial,r0,r1,d0,len){
-  const fr=curve.computeFrenetFrames(segs,false),pos=[],nor=[],ad=[],idx=[];
+  const fr=curve.computeFrenetFrames(segs,false),count=(segs+1)*(radial+1);
+  const pos=new Float32Array(count*3),nor=new Float32Array(count*3),ad=new Float32Array(count);
+  const idx=new Uint16Array(segs*radial*6);
+  let k=0;
   for(let i=0;i<=segs;i++){
     const u=i/segs,P=curve.getPointAt(u),N=fr.normals[i],B=fr.binormals[i],r=r0+(r1-r0)*u;
     for(let j=0;j<=radial;j++){
       const a=j/radial*Math.PI*2,c=Math.cos(a),s=Math.sin(a);
       const nx=c*N.x+s*B.x,ny=c*N.y+s*B.y,nz=c*N.z+s*B.z;
-      pos.push(P.x+r*nx,P.y+r*ny,P.z+r*nz);nor.push(nx,ny,nz);ad.push(d0+u*len);
+      const v=i*(radial+1)+j,o=v*3;
+      pos[o]=P.x+r*nx;pos[o+1]=P.y+r*ny;pos[o+2]=P.z+r*nz;
+      nor[o]=nx;nor[o+1]=ny;nor[o+2]=nz;ad[v]=d0+u*len;
     }
   }
-  for(let i=0;i<segs;i++)for(let j=0;j<radial;j++){const a=i*(radial+1)+j,b=a+radial+1;idx.push(a,b,a+1,b,b+1,a+1)}
+  for(let i=0;i<segs;i++)for(let j=0;j<radial;j++){const a=i*(radial+1)+j,b=a+radial+1;idx[k++]=a;idx[k++]=b;idx[k++]=a+1;idx[k++]=b;idx[k++]=b+1;idx[k++]=a+1}
   const g=new THREE.BufferGeometry();
-  g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
-  g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));
-  g.setAttribute('aD',new THREE.Float32BufferAttribute(ad,1));
-  g.setIndex(idx);return g;
+  g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  g.setAttribute('normal',new THREE.BufferAttribute(nor,3));
+  g.setAttribute('aD',new THREE.BufferAttribute(ad,1));
+  g.setIndex(new THREE.BufferAttribute(idx,1));return g;
 }
 function walk(start,dir,len,step,wobble,pull){
   const pts=[start.clone()],d=dir.clone().normalize(),base=d.clone();let p=start.clone();
@@ -606,26 +633,34 @@ const vesselMat=new THREE.ShaderMaterial({
     float wv(float t0){float a=uTime-t0-vD/uSpeed;return a<0.?0.:min(1.,a/.12)*exp(-max(0.,a-1.8)/1.4);}
     float hd(float t0){float a=uTime-t0-vD/uSpeed;return (a>0.&&a<.4)?1.-a/.4:0.;}
     void main(){
-      vec3 n=normalize(vN),v=normalize(-vV);
-      float f=1.-abs(dot(n,v)),fr=pow(f,2.4);
+      vec3 col=vec3(0.);
       float c=max(max(wv(uInj.x),wv(uInj.y)),max(wv(uInj.z),wv(uInj.w)));c=max(c,uFill);
       float h=max(max(hd(uInj.x),hd(uInj.y)),max(hd(uInj.z),hd(uInj.w)));
       // seen from outside: an X-ray hologram, bright at the silhouette
-      vec3 outC=vec3(.42,.58,.78)*(fr*.6+.025);
-      outC+=vec3(1.,.62,.22)*c*(.12+.95*fr);
-      outC+=vec3(1.,.9,.72)*h*1.6*(.25+fr);
-      // seen from inside: dark wall, thin glowing rings that recede into the fog
-      float ring=pow(.5+.5*sin(vD*.29-uTime*1.6),36.);
-      float ring2=pow(.5+.5*sin(vD*.071+1.3),60.);
-      vec3 inC=vec3(.012,.018,.03)+vec3(1.,.58,.22)*ring*.5+vec3(.55,.75,1.)*ring2*.55;
-      inC+=vec3(1.,.62,.22)*c*.08+vec3(1.,.9,.72)*h*.5;
-      vec3 col=mix(outC,inC,uInside);
+      if(uInside<1.){
+        float f=1.-abs(dot(normalize(vN),normalize(-vV))),fr=pow(max(f,0.),2.4);
+        vec3 outC=vec3(.42,.58,.78)*(fr*.6+.025);
+        outC+=vec3(1.,.62,.22)*c*(.12+.95*fr);
+        outC+=vec3(1.,.9,.72)*h*1.6*(.25+fr);
+        col=outC;
+      }
+      if(uInside>0.){
+        // seen from inside: dark wall, thin glowing rings that recede into the fog
+        float ring=pow(.5+.5*sin(vD*.29-uTime*1.6),36.);
+        float ring2=pow(.5+.5*sin(vD*.071+1.3),60.);
+        vec3 inC=vec3(.012,.018,.03)+vec3(1.,.58,.22)*ring*.5+vec3(.55,.75,1.)*ring2*.55;
+        inC+=vec3(1.,.62,.22)*c*.08+vec3(1.,.9,.72)*h*.5;
+        col=mix(col,inC,uInside);
+      }
       float dist=length(vV);
       float fog=exp(-dist*uFog);
       float nearFade=mix(1.,smoothstep(6.,60.,dist),uInside);
       gl_FragColor=vec4(col*fog*nearFade*(1.-uDim)*uGain,1.);
     }`
 });
+
+// Both faces add light independently. One draw is sufficient for additive blending.
+vesselMat.forceSinglePass=true;
 
 /* ── build the tree ── */
 const tree=new THREE.Group();scene.add(tree);
@@ -648,7 +683,7 @@ for(let i=0;i<9;i++){const u=.08+i*.1+R()*.04,rr=(10+(4.6-10)*u)*.68;branchOff(t
 const cx=walk(new THREE.Vector3(0,260,0),new THREE.Vector3(-1,-.55,-.2),560,40,.38,.08);
 GEOS.push(tube(cx,HI?460:260,HI?22:14,8,3.6,0,560));
 for(let i=0;i<4;i++)branchOff(cx,560,0,.15+i*.2,5,260+R()*120,1);
-tree.add(new THREE.Mesh(mergeGeometries(GEOS,false),vesselMat));GEOS.forEach(g=>g.dispose());
+tree.add(new THREE.Mesh(THREE.mergeGeometries(GEOS,false),vesselMat));GEOS.length=0;
 // the catheter arriving from above
 const cath=new THREE.CatmullRomCurve3([new THREE.Vector3(260,900,120),new THREE.Vector3(160,620,80),new THREE.Vector3(40,380,20),new THREE.Vector3(0,262,0)]);
 const cathMesh=new THREE.Mesh(tube(cath,80,12,5,5,-400,400),new THREE.MeshBasicMaterial({color:0x6a7f96,transparent:true,opacity:.35,blending:THREE.AdditiveBlending,depthWrite:false}));
@@ -696,17 +731,100 @@ const scatter=new THREE.Points(sg,new THREE.ShaderMaterial({uniforms:SU,transpar
 scene.add(scatter);
 
 /* ── post: bloom makes the contrast burn ── */
-const composer=new EffectComposer(renderer);
-composer.addPass(new RenderPass(scene,camera));
 const bloomBase=small?.85:1.05;
-const bloom=new UnrealBloomPass(new THREE.Vector2(innerWidth/2,innerHeight/2),bloomBase,.6,.05);
-composer.addPass(bloom);composer.addPass(new OutputPass());
+let bloomStrength=bloomBase;
+// All scene meshes are additive with depth writes disabled.
+const targetHDR=()=>new THREE.WebGLRenderTarget(1,1,{type:THREE.HalfFloatType,depthBuffer:false});
+const color=targetHDR(),bright=targetHDR(),quad=new THREE.FullScreenQuad(null);
+function shader(uniforms,fragmentShader){
+  return new THREE.ShaderMaterial({
+    uniforms,depthTest:false,depthWrite:false,blending:THREE.NoBlending,
+    vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
+    fragmentShader:'varying vec2 vUv;\n'+fragmentShader
+  });
+}
+const extract=shader({src:{value:color.texture}},`
+  uniform sampler2D src;
+  void main(){
+    vec3 c=texture2D(src,vUv).rgb;
+    gl_FragColor=vec4(c*smoothstep(.05,.06,dot(c,vec3(.299,.587,.114))),1.);
+  }`);
 
+// Same five Gaussian kernels as UnrealBloomPass r160. Bilinear filtering
+// combines adjacent taps exactly on aligned texels. Keep individual taps
+// during horizontal downsampling because the input grid differs there.
+function blur(radius,paired){
+  const weight=i=>Math.exp(-.5*i*i/(radius*radius));
+  let sum=1,body='vec3 c=texture2D(src,vUv).rgb;';
+  for(let i=1;i<radius;i+=paired?2:1){
+    const b=paired?weight(i+1):0,w=weight(i)+b,x=(i+b/w).toFixed(9);
+    sum+=2*w;
+    body+='c+=(texture2D(src,vUv+stepUV*'+x+').rgb+texture2D(src,vUv-stepUV*'+x+').rgb)*'+w.toFixed(9)+';';
+  }
+  return shader({src:{value:null},stepUV:{value:new THREE.Vector2()}},
+    'uniform sampler2D src;uniform vec2 stepUV;void main(){'+body+'gl_FragColor=vec4(c/'+sum.toFixed(9)+',1.);}');
+}
+const levels=[3,5,7,9,11].map((r,i)=>({
+  x:targetHDR(),y:targetHDR(),horizontal:blur(r,i===0),vertical:blur(r,true)
+}));
+// Composite at half size, reuse the first scratch buffer, then add the
+// glow and convert to sRGB in a single full-resolution pass.
+const combine=shader(Object.fromEntries(levels.map((l,i)=>['m'+i,{value:l.y.texture}])),`
+  uniform sampler2D m0,m1,m2,m3,m4;
+  void main(){
+    gl_FragColor=vec4(texture2D(m0,vUv).rgb*.52+texture2D(m1,vUv).rgb*.56+
+      texture2D(m2,vUv).rgb*.60+texture2D(m3,vUv).rgb*.64+texture2D(m4,vUv).rgb*.68,1.);
+  }`);
+const output=shader({src:{value:color.texture},glow:{value:levels[0].x.texture},strength:{value:bloomBase}},`
+  uniform sampler2D src,glow;
+  uniform float strength;
+  void main(){
+    gl_FragColor=vec4(texture2D(src,vUv).rgb+strength*texture2D(glow,vUv).rgb,1.);
+    #include <colorspace_fragment>
+  }`);
+function pass(material,dest){
+  renderer.setRenderTarget(dest);quad.material=material;quad.render(renderer);
+}
+function paint(){
+  if(!useBloom){renderer.render(scene,camera);return}
+  renderer.setRenderTarget(color);
+  // Mirror RenderPass: clear with the previous screen-space background
+  // before Three updates its clear color for the linear framebuffer.
+  renderer.autoClear=false;
+  renderer.clear(true,false,false);
+  renderer.render(scene,camera);
+  pass(extract,bright);
+  let input=bright;
+  for(const l of levels){
+    l.horizontal.uniforms.src.value=input.texture;
+    pass(l.horizontal,l.x);
+    l.vertical.uniforms.src.value=l.x.texture;
+    pass(l.vertical,l.y);
+    input=l.y;
+  }
+  pass(combine,levels[0].x);
+  // AdditiveBlending multiplies RGB by source alpha. The five original
+  // weights sum to 3, and strength multiplies both RGB and alpha.
+  output.uniforms.strength.value=3*bloomStrength*bloomStrength;
+  pass(output,null);
+  renderer.autoClear=true;
+}
 function resize(){
+  settled=false;
   const w=innerWidth,h=innerHeight;
-  if(!Q.has('dpr')){DPR_MAX=budgetDpr();renderer.setPixelRatio(Math.max(.45,DPR_MAX*dprScale));composer.setPixelRatio(renderer.getPixelRatio())}
-  renderer.setSize(w,h,false);composer.setSize(w,h);
-  bloom.resolution.set(w/(FF?4:3),h/(FF?4:3));camera.aspect=w/h;camera.updateProjectionMatrix();measure();
+  if(!Q.has('dpr'))DPR_MAX=budgetDpr();
+  const ratio=Q.has('dpr')?DPR_MAX:Math.max(.45,DPR_MAX*dprScale);
+  renderer.setDrawingBufferSize(w,h,ratio);
+  let x=canvas.width,y=canvas.height;
+  color.setSize(x,y);
+  for(const l of levels){
+    x=Math.round(x/2);y=Math.round(y/2);
+    l.x.setSize(x,y);l.y.setSize(x,y);
+    l.horizontal.uniforms.stepUV.value.set(1/x,0);
+    l.vertical.uniforms.stepUV.value.set(0,1/y);
+  }
+  bright.setSize(levels[0].x.width,levels[0].x.height);
+  camera.aspect=w/h;camera.updateProjectionMatrix();measure();
 }
 
 /* ── scroll choreography ── */
@@ -755,14 +873,19 @@ function target(t){
 
 /* ── inject ── */
 let ii=0;
-function injectNow(){const t=U.uTime.value,v=U.uInj.value;if(ii===0)v.x=t;else if(ii===1)v.y=t;else if(ii===2)v.z=t;else v.w=t;ii=(ii+1)%4}
+function injectNow(){settled=false;const t=U.uTime.value,v=U.uInj.value;if(ii===0)v.x=t;else if(ii===1)v.y=t;else if(ii===2)v.z=t;else v.w=t;ii=(ii+1)%4}
 addEventListener('inject',injectNow);
 
 /* ── ECG on the HUD ── */
 const ecgC=document.getElementById('ecg'),ectx=ecgC.getContext('2d');
 function ecgV(p){return .12*Math.exp(-Math.pow((p-.12)/.025,2))-.14*Math.exp(-Math.pow((p-.22)/.008,2))+Math.exp(-Math.pow((p-.24)/.009,2))-.24*Math.exp(-Math.pow((p-.265)/.01,2))+.26*Math.exp(-Math.pow((p-.46)/.04,2))}
+let ecgWidth=0,ecgHeight=0;
+function measureEcg(){ecgWidth=ecgC.clientWidth;ecgHeight=ecgC.clientHeight}
+measureEcg();
+if('ResizeObserver' in window)new ResizeObserver(measureEcg).observe(ecgC);
+else addEventListener('resize',measureEcg);
 function drawEcg(t){
-  const w=ecgC.clientWidth,h=ecgC.clientHeight;if(!w)return;
+  const w=ecgWidth,h=ecgHeight;if(!w)return;
   if(ecgC.width!==w*2){ecgC.width=w*2;ecgC.height=h*2}
   ectx.setTransform(2,0,0,2,0,0);ectx.clearRect(0,0,w,h);
   const span=2.4,sx=((t/span)%1)*w,base=h*.68,amp=h*.6;let pen=false;
@@ -774,8 +897,7 @@ function drawEcg(t){
 /* ── loop ── */
 const clock=new THREE.Clock();
 let ftAcc=0,ftN=0,ftT=0;
-function setBloom(on){useBloom=on;U.uGain.value=on?1:1.7}
-if(!useBloom)setBloom(false);
+if(!useBloom)U.uGain.value=1.7;
 let ftLong=0,warm=0,okWins=0,badWins=0,ceiling=1,recovered=false;
 function adapt(raw){
   if(warm<1.5){warm+=raw;return}                 // ignore start-up and shader compiles
@@ -784,14 +906,13 @@ function adapt(raw){
   const avg=ftAcc/ftN,longR=ftLong/ftN;ftAcc=ftN=ftT=ftLong=0;
   const was=dprScale;
   // only sustained slowness counts: three bad half-second windows in a row, not a hitch from scrolling or a video starting
-  // tier 1: fewer pixels; tier 2: drop the bloom passes and brighten the vessels instead
+  // Keep the glow at every adaptive resolution.
   if(avg>.0185||longR>.12){
     okWins=0;
     if(++badWins>=3){
       badWins=0;
       // a level that struggles again after we climbed back to it becomes the ceiling
       if(dprScale>.6){if(recovered)ceiling=Math.min(ceiling,dprScale-.01);recovered=false;dprScale=Math.max(.6,dprScale-.12)}
-      else if(useBloom)setBloom(false);
     }
   }else{
     badWins=0;
@@ -800,9 +921,14 @@ function adapt(raw){
   }
   if(was!==dprScale)resize();
 }
+let settled=false;
 function render(){
   if(document.hidden){clock.getDelta();return}
-  const raw=clock.getDelta();if(!Q.has('dpr'))adapt(Math.min(raw,.1));
+  const raw=clock.getDelta();
+  // At the end of the page the camera and fully filled vessels settle to a still frame.
+  if(settled && scrollY===lastY)return;
+  settled=false;
+  if(!Q.has('dpr'))adapt(Math.min(raw,.1));
   const dt=Math.min(.05,raw),t=U.uTime.value+=dt;
   mx+=(mouse.x-mx)*.04;my+=(mouse.y-my)*.04;
   const dy=scrollY-lastY;lastY=scrollY;vel+=(Math.abs(dy)/Math.max(dt,.001)-vel)*.08;
@@ -813,10 +939,11 @@ function render(){
   camera.position.copy(camPos);camera.lookAt(camLook);
   const fovT=(phase==='inside'?72:52)+Math.min(22,vel*.012);
   camera.fov+=(fovT-camera.fov)*.08;camera.updateProjectionMatrix();
-  if(phase==='orbit')tree.rotation.y+=dt*0;  // the orbit does the turning
+
   U.uInside.value+=(inside01-U.uInside.value)*(SNAP?1:.1);
+  if(Math.abs(inside01-U.uInside.value)<1e-5)U.uInside.value=inside01;
   U.uFog.value=.00045+U.uInside.value*.0065;
-  bloom.strength=bloomBase*(1-.68*U.uInside.value);
+  bloomStrength=bloomBase*(1-.68*U.uInside.value);
   if(phase!=='exit'){U.uFill.value*=.96;U.uDim.value*=.9}
   PU.uOp.value=U.uInside.value;SU.uOp.value=.6*(1-U.uInside.value);
   wire.material.opacity=U.uInside.value*.6;
@@ -841,17 +968,31 @@ function render(){
   if(on){
     const dep=Math.round(cathT*133);if(dep!==hudDepth){hudDepth=dep;hDepth.textContent=dep}
     const ry=Math.round(cathT/.9*railH);if(ry!==hudRail){hudRail=ry;railDot.style.transform='translate3d(0,'+ry+'px,0)'}
-    if((ecgTick^=1))drawEcg(t);   // the trace is readable at 30 fps; halves the 2D canvas uploads
+    if(ecgWidth&&(ecgTick^=1))drawEcg(t);   // the trace is readable at 30 fps; halves the 2D canvas uploads
   }
-  if(useBloom)composer.render();else renderer.render(scene,camera);
+  paint();
+  if(phase==='exit'&&U.uFill.value===1&&U.uInside.value===0&&
+     camPos.distanceToSquared(tPos)<1e-6&&camLook.distanceToSquared(tLook)<1e-6&&
+     Math.abs(camera.fov-52)<.001&&t-Math.max(...U.uInj.value)>8)settled=true;
 }
 
 if(reduce){
   U.uFill.value=1;resize();
-  const t=0;orbit(t,camera.position);camera.lookAt(C);composer.render();
-  addEventListener('resize',()=>{resize();camera.lookAt(C);composer.render()});
+  const t=0;orbit(t,camera.position);camera.lookAt(C);paint();
+  addEventListener('resize',()=>{resize();camera.lookAt(C);paint()});
 }else{
-  resize();addEventListener('resize',resize);
+  resize();
+  // Mobile browser chrome can emit a resize on every frame of a swipe.
+  // Update the projection immediately but allocate buffers only once at rest.
+  let resizeTimer;
+  addEventListener('resize',()=>{
+    settled=false;
+    camera.aspect=innerWidth/innerHeight;measure();
+    clearTimeout(resizeTimer);
+    resizeTimer=setTimeout(resize,120);
+  });
+  document.fonts.ready.then(measure);
+  if('ResizeObserver' in window)new ResizeObserver(measure).observe(document.body);
   renderer.setAnimationLoop(render);
   setTimeout(()=>window.__inject&&window.__inject(),1300);
   let insideSeen=false,exitSeen=false;
