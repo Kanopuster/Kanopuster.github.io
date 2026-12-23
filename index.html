@@ -9,7 +9,7 @@
 <meta property="og:title" content="Iusup Abduliaparov, C# / Unity simulation engineer">
 <meta property="og:description" content="Scroll and the catheter goes in. Medical training simulation, real-time 3D and physics in Unity.">
 <meta property="og:url" content="https://kanopuster.github.io/">
-<meta property="og:image" content="https://kanopuster.github.io/media/og-simulator.jpg">
+<meta property="og:image" content="https://kanopuster.github.io/media/og-coronary.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#04060a">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2304060a'/%3E%3Cpath d='M10 4c0 9 3 9 6 13s2 7 2 11M16 17c3-2 6-2 8-6' fill='none' stroke='%23ffb84d' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
@@ -141,8 +141,9 @@ main,footer,.nav{position:relative;z-index:2}
 .label::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--dye);box-shadow:0 0 10px var(--dye)}
 .card h2{font-weight:700;font-size:clamp(34px,4vw,56px);line-height:1.02;letter-spacing:-.034em}
 .card h2+p{margin-top:12px;color:var(--muted);font-size:17.5px}
+.card h2+p b{color:var(--ink);font-weight:500}
 .film{margin-top:22px;border-radius:16px;overflow:hidden;background:#000;border:1px solid var(--hair)}
-.film video,.film img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.film video,.film img{width:100%;aspect-ratio:1;object-fit:cover}
 .specs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 24px;margin-top:24px}
 .specs dt{font-family:var(--display);font-weight:600;font-size:19px;letter-spacing:-.018em}
 .specs dd{color:var(--muted);font-size:15px;margin-top:3px}
@@ -297,9 +298,9 @@ footer a{text-decoration:none}
     <section class="panel wrap" id="simulator">
       <article class="card">
         <p class="label">Depth 0 to 30 mm · in development</p>
-        <h2 class="scr">Inside the simulator</h2>
-        <p>A commercial coronary angiography trainer for a large international medical company. I write the Unity software behind it.</p>
-        <figure class="film"><video data-src="media/angio-web.mp4" data-poster="media/angio-poster.webp" muted loop playsinline preload="none" aria-label="X-ray-style view of the iliac arteries in the simulator: contrast flows past a deployed stent"></video></figure>
+        <h2 class="scr">AngioVision simulator</h2>
+        <p>A MedVision simulator where cardiologists and radiologists practise catheter procedures with no risk to a patient. <b>I write the Unity software behind it.</b></p>
+        <figure class="film"><video data-src="media/angio-coronary.mp4" data-poster="media/angio-coronary-poster.webp" muted loop playsinline preload="none" aria-label="X-ray-style view in the simulator: a guidewire advances through the aorta, then contrast fills the left coronary arteries"></video></figure>
         <dl class="specs">
           <div><dt>Hardware</dt><dd>Device detection, live control data, calibration, catheter and guidewire motion in sync with the unit.</dd></div>
           <div><dt>Imaging</dt><dd>X-ray-style rendering with contrast flow, DSA road-mapping, breathing and heartbeat.</dd></div>
@@ -307,6 +308,7 @@ footer a{text-decoration:none}
           <div><dt>Cases</dt><dd>Stenosis navigation, angioplasty and stent placement, from coronary to carotid and iliac arteries.</dd></div>
         </dl>
         <p class="stack"><b>Built with</b> Unity, C#, URP, ShaderLab / HLSL, Burst, Windows</p>
+        <a class="chip" href="https://medvisiongroup.com/products/surgical-simulators/angiovision/" target="_blank" rel="noopener">AngioVision on MedVision's site <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"/></svg></a>
       </article>
     </section>
 
