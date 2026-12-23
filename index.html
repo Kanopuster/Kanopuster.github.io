@@ -102,12 +102,12 @@ main,footer,.nav{position:relative;z-index:2}
 @keyframes up{from{opacity:0;transform:translateY(16px)}}
 
 /* ───────── hero ───────── */
-.hero{min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;padding-block:120px clamp(40px,8vh,80px)}
+.hero{min-height:calc(var(--vh,1svh)*100);display:flex;flex-direction:column;justify-content:flex-end;padding-block:120px clamp(40px,calc(var(--vh,1vh)*8),80px)}
 .status{display:inline-flex;align-items:center;gap:9px;font-size:14px;font-weight:500;color:#c3cdd7;margin-bottom:20px}
 .status i{width:7px;height:7px;border-radius:50%;background:var(--live);box-shadow:0 0 10px var(--live)}
 .hero h1{font-weight:700;font-size:clamp(56px,10.4vw,156px);line-height:.92;letter-spacing:-.045em;margin-left:-.05em}
 .hero h1 .l2{display:block}
-.hero-foot{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px 48px;align-items:end;margin-top:clamp(24px,4vh,40px)}
+.hero-foot{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px 48px;align-items:end;margin-top:clamp(24px,calc(var(--vh,1vh)*4),40px)}
 .hero .lead{font-family:var(--display);font-weight:600;font-size:clamp(21px,2.2vw,28px);line-height:1.28;letter-spacing:-.02em;color:var(--muted);max-width:32ch}
 .hero .lead strong{color:var(--ink);font-weight:600}
 .hero h1,.hero .lead,.hero .status,.hint{text-shadow:0 2px 28px rgba(4,6,10,.85)}
@@ -117,7 +117,7 @@ main,footer,.nav{position:relative;z-index:2}
 @keyframes wheel{0%{opacity:0;transform:translateY(-2px)}30%{opacity:1}100%{opacity:0;transform:translateY(9px)}}
 
 /* ───────── manifesto ───────── */
-.dive{min-height:120vh;display:flex;align-items:center}
+.dive{min-height:calc(var(--vh,1vh)*120);display:flex;align-items:center}
 .dive p{isolation:isolate;font-family:var(--display);font-weight:700;font-size:clamp(34px,5.6vw,84px);line-height:1.04;letter-spacing:-.035em;max-width:16ch}
 .dive .w{display:inline-block}
 .fx .dive .w{opacity:.12;transition:opacity .15s linear;will-change:opacity}
@@ -126,7 +126,7 @@ main,footer,.nav{position:relative;z-index:2}
   background:rgba(255,184,77,.26);filter:blur(20px)}
 
 /* ───────── panels flying past in the tunnel ───────── */
-.panel{min-height:150vh;display:flex;align-items:center;padding-block:20vh}
+.panel{min-height:calc(var(--vh,1vh)*150);display:flex;align-items:center;padding-block:calc(var(--vh,1vh)*20)}
 .panel.right .card{margin-left:auto}
 .card{
   position:relative;width:min(100%,600px);padding:clamp(24px,3vw,40px);border-radius:28px;
@@ -193,7 +193,7 @@ main,footer,.nav{position:relative;z-index:2}
 .skills p{color:var(--muted);font-size:15px;margin-top:2px}
 
 /* ───────── exit ───────── */
-.exit{position:relative;isolation:isolate;min-height:140vh;display:flex;align-items:center;padding-block:30vh 12vh;overflow-x:clip}
+.exit{position:relative;isolation:isolate;min-height:calc(var(--vh,1vh)*140);display:flex;align-items:center;padding-block:calc(var(--vh,1vh)*30) calc(var(--vh,1vh)*12);overflow-x:clip}
 .exit-in{display:flex;flex-direction:column;align-items:center;text-align:center}
 /* the fade spans the section's own width, so it can never widen the page */
 .exit::before{content:"";position:absolute;z-index:-1;pointer-events:none;left:0;right:0;top:12%;bottom:-8%;
@@ -230,7 +230,7 @@ footer a{text-decoration:none}
 .hud b{color:var(--ink);font-weight:600}
 .hud .hr b{color:var(--live)}.hud .ml b{color:var(--dye)}
 #ecg{display:block;width:100%;height:26px}
-.rail{position:fixed;z-index:20;right:22px;top:50%;height:44vh;width:2px;transform:translateY(-50%);background:var(--hair);border-radius:2px;opacity:0;transition:opacity .5s var(--out)}
+.rail{position:fixed;z-index:20;right:22px;top:50%;height:calc(var(--vh,1vh)*44);width:2px;transform:translateY(-50%);background:var(--hair);border-radius:2px;opacity:0;transition:opacity .5s var(--out)}
 .rail.on{opacity:1}
 .rail i{position:absolute;left:50%;top:0;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--dye);box-shadow:0 0 14px var(--dye)}
 .rail span{position:absolute;left:-3px;width:8px;height:1px;background:var(--muted)}
@@ -245,18 +245,31 @@ footer a{text-decoration:none}
 @media (max-width:860px){
   .nav .lnk{display:none}
   .hero-foot{grid-template-columns:minmax(0,1fr)}
-  .panel{min-height:auto;padding-block:16vh}
+  .panel{min-height:auto;padding-block:calc(var(--vh,1vh)*16)}
   .card{width:100%}
   .specs{grid-template-columns:minmax(0,1fr)}
   .nums{grid-template-columns:repeat(2,minmax(0,1fr))}
   .game .row{grid-template-columns:88px minmax(0,1fr)}
   .hud{display:none}
+  /* the same look without large blurs: phones re-rasterise those while scrolling */
+  .card{box-shadow:none}
+  .dive .w.hl::before{filter:none;left:-.5em;right:-.5em;top:-.25em;bottom:-.35em;background:radial-gradient(closest-side,rgba(255,184,77,.26),rgba(255,184,77,0))}
+  .exit h2::before{filter:none;left:-10%;right:-10%;top:-15%;bottom:-25%;background:radial-gradient(closest-side,rgba(255,184,77,.17),rgba(255,184,77,0))}
   .rail{display:none}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition-property:opacity,color,background-color!important}
 }
 </style>
+<script>
+/* Phones: Safari and in-app browsers resize the page whenever their bars slide in or out.
+   Lock the height unit to the first size, so nothing reflows in the middle of a scroll. */
+(function(){
+  if(!matchMedia('(hover:none) and (pointer:coarse)').matches)return;
+  var w=0;function lock(){if(innerWidth===w)return;w=innerWidth;window.__vh=innerHeight;document.documentElement.style.setProperty('--vh',innerHeight/100+'px')}
+  lock();addEventListener('resize',lock);
+})();
+</script>
 <link rel="modulepreload" href="glass/three-160.min.js">
 <link rel="modulepreload" href="glass/heart-data.js">
 </head>
@@ -530,7 +543,7 @@ function frame(){
   if(cur!==curSec){curSec=cur;lnks.forEach(function(l){if(l.getAttribute('href')==='#'+cur)l.setAttribute('aria-current','true');else l.removeAttribute('aria-current')})}
 }
 var tick=false;addEventListener('scroll',function(){if(!tick){tick=true;requestAnimationFrame(function(){tick=false;frame()})}},{passive:true});
-addEventListener('resize',function(){measureSecs();frame()});addEventListener('load',function(){measureSecs();frame()});measureSecs();frame();
+var lastW=innerWidth;addEventListener('resize',function(){if(!window.__vh||innerWidth!==lastW){lastW=innerWidth;measureSecs()}frame()});addEventListener('load',function(){measureSecs();frame()});measureSecs();frame();
 
 if('ResizeObserver' in window)new ResizeObserver(function(){measureSecs();frame()}).observe(document.body);
 
@@ -592,7 +605,15 @@ const canvas=document.getElementById('gl');
 let renderer;
 try{renderer=new THREE.WebGLRenderer({canvas,antialias:false,depth:false,stencil:false,powerPreference:'high-performance'})}catch(e){throw e}
 const BUDGET=4e6;
-function budgetDpr(){const d=Math.min(devicePixelRatio||1,1.5);return Math.max(.5,Math.min(d,Math.sqrt(BUDGET/(innerWidth*innerHeight))))}
+// On phones the canvas is as tall as the screen and never changes: it reaches under the browser bars, and the bars
+// sliding in and out cost nothing. VIEW is the height the picture is composed for.
+let VW=0,VH=0,VIEW=0;
+function fit(){
+  VW=innerWidth;VIEW=window.__vh||innerHeight;VH=VIEW;
+  if(window.__vh){const a=screen.width,b=screen.height;VH=Math.max(VIEW,VW>VIEW?Math.min(a,b):Math.max(a,b));canvas.style.height=VH+'px'}
+}
+fit();
+function budgetDpr(){const d=Math.min(devicePixelRatio||1,1.5);return Math.max(.5,Math.min(d,Math.sqrt(BUDGET/(VW*VH))))}
 let DPR_MAX=Q.has('dpr')?+Q.get('dpr'):budgetDpr();
 let dprScale=1;
 const useBloom=!Q.has('nobloom');
@@ -677,23 +698,28 @@ const vesselMat=new THREE.ShaderMaterial({
       }
       float dist=length(vV);
       float fog=exp(-dist*uFog);
-      float nearFade=mix(1.,smoothstep(6.,60.,dist),uInside);
+      #ifdef TRUNK
+      float nearIn=smoothstep(6.,60.,dist);     // the wall around the camera
+      #else
+      float nearIn=smoothstep(25.,190.,dist);   // neighbouring branches must not flash past the lens
+      #endif
+      float nearFade=mix(smoothstep(60.,600.,dist),nearIn,uInside);
       gl_FragColor=vec4(col*fog*nearFade*(1.-uDim)*uGain,1.);
     }`
 });
 
 // Both faces add light independently. One draw is sufficient for additive blending.
 vesselMat.forceSinglePass=true;
+const trunkMat=vesselMat.clone();trunkMat.uniforms=U;trunkMat.defines={TRUNK:1};trunkMat.forceSinglePass=true;
 
 /* ── build the tree ── */
 const tree=new THREE.Group();scene.add(tree);
 const GEOS=[];
 const TRUNK_LEN=820;
 const trunk=path(HEART.LAD);   // left main and LAD: the artery the camera flies through
-const HI=!small;
-GEOS.push(tube(trunk,HI?640:360,HI?24:16,10,4.6,0,TRUNK_LEN));
+tree.add(new THREE.Mesh(tube(trunk,640,28,10,4.6,0,TRUNK_LEN),trunkMat));
 // circumflex, right coronary and every side branch: [distance from the ostium, length, start radius, end radius, points]
-for(const b of HEART.BR)GEOS.push(tube(path(b,4),Math.max(6,Math.round(b[1]/(HI?7:12))),b[2]>5?(HI?16:10):(HI?9:6),b[2],b[3],b[0],b[1]));
+for(const b of HEART.BR)GEOS.push(tube(path(b,4),Math.max(6,Math.round(b[1]/7)),b[2]>5?20:12,b[2],b[3],b[0],b[1]));
 const LIVE=Math.max(TRUNK_LEN,...HEART.BR.map(b=>b[0]+b[1]))/U.uSpeed.value+1.8+1.4*Math.log(8000);
 tree.add(new THREE.Mesh(THREE.mergeGeometries(GEOS,false),vesselMat));GEOS.length=0;
 // the heart itself, in the same X-ray light as the vessels
@@ -714,9 +740,11 @@ tree.add(heart);
 // the catheter: up the descending aorta, over the arch, into the left ostium
 const cath=path(HEART.CATH);
 const cathMesh=new THREE.Mesh(tube(cath,120,10,5,4.2,-400,400),new THREE.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
-  vertexShader:`${PULSE}
-    void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(pulse(position),1.);}`,
-  fragmentShader:`uniform float uInside;void main(){gl_FragColor=vec4(vec3(.075,.10,.14)*(1.-.6*uInside),1.);}`}));
+  vertexShader:`attribute float aD;varying float vA;varying vec3 vV;
+    ${PULSE}
+    void main(){vA=smoothstep(-395.,-230.,aD);vec4 mv=modelViewMatrix*vec4(pulse(position),1.);vV=mv.xyz;gl_Position=projectionMatrix*mv;}`,
+  fragmentShader:`uniform float uInside;varying float vA;varying vec3 vV;
+    void main(){gl_FragColor=vec4(vec3(.075,.10,.14)*vA*smoothstep(25.,260.,length(vV))*(1.-uInside),1.);}`}));
 tree.add(cathMesh);
 
 const box=new THREE.Box3().setFromObject(tree),C=box.getCenter(new THREE.Vector3()),D=box.getSize(new THREE.Vector3()).length()*(small?1.02:.8);
@@ -738,8 +766,8 @@ const rAt=t=>10+(4.6-10)*t;
 /* guidewire just ahead of the camera */
 const wireCurve=new THREE.CatmullRomCurve3(LP.filter((_,i)=>i%8===0).map((p,i)=>p.clone().addScaledVector(LNm[i*8],rAt(i*8/LN)*.42)));
 const wire=new THREE.Mesh(new THREE.TubeGeometry(wireCurve,600,.16,6,false),new THREE.ShaderMaterial({uniforms:{uOp:{value:0}},transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,
-  vertexShader:'void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:'uniform float uOp;void main(){gl_FragColor=vec4(1.,.79129794,.52099557,uOp);}'}));
+  vertexShader:'varying float vZ;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);vZ=-mv.z;gl_Position=projectionMatrix*mv;}',
+  fragmentShader:'uniform float uOp;varying float vZ;void main(){gl_FragColor=vec4(1.,.79129794,.52099557,uOp*smoothstep(3.,14.,vZ));}'}));
 scene.add(wire);
 
 /* flowing particles inside the lumen */
@@ -842,9 +870,11 @@ function paint(){
   pass(output,null);
   renderer.autoClear=true;
 }
+function lens(){camera.aspect=VW/VIEW;if(VH!==VIEW)camera.setViewOffset(VW,VIEW,0,0,VW,VH);else camera.clearViewOffset();camera.updateProjectionMatrix()}
 function resize(){
   settled=false;
-  const w=innerWidth,h=innerHeight;
+  fit();
+  const w=VW,h=VH;
   if(!Q.has('dpr'))DPR_MAX=budgetDpr();
   const ratio=Q.has('dpr')?DPR_MAX:Math.max(.45,DPR_MAX*dprScale);
   renderer.setDrawingBufferSize(w,h,ratio);
@@ -857,14 +887,14 @@ function resize(){
     l.vertical.uniforms.stepUV.value.set(0,1/y);
   }
   bright.setSize(levels[0].x.width,levels[0].x.height);
-  camera.aspect=w/h;camera.updateProjectionMatrix();measure();
+  lens();measure();
 }
 
 /* ── scroll choreography ── */
 const hero=document.getElementById('hero'),inside=document.getElementById('inside'),contact=document.getElementById('contact');
 let M={};
 function measure(){
-  const H=innerHeight;
+  const H=VIEW;
   M.heroEnd=hero.offsetHeight*.45;
   M.diveEnd=inside.offsetTop-H*.15;
   M.insideEnd=contact.offsetTop-H*.55;
@@ -878,7 +908,7 @@ let mouse={x:0,y:0},mx=0,my=0;
 addEventListener('pointermove',e=>{mouse.x=e.clientX/innerWidth-.5;mouse.y=e.clientY/innerHeight-.5},{passive:true});
 
 const camPos=new THREE.Vector3(),camLook=new THREE.Vector3(),tPos=new THREE.Vector3(),tLook=new THREE.Vector3();
-let first=true,lastY=scrollY,vel=0,cathT=0,phase='orbit',inside01=0;
+let lastY=scrollY,vel=0,cathT=0,phase='orbit',inside01=0;
 let hudOn=null,hudDepth=-1,hudRail=-1,ecgTick=0,railH=0;
 addEventListener('resize',()=>{railH=rail.clientHeight});setTimeout(()=>{railH=rail.clientHeight},0);
 const hud=document.getElementById('hud'),rail=document.getElementById('rail'),railDot=document.getElementById('railDot'),hDepth=document.getElementById('hDepth');
@@ -888,21 +918,24 @@ function orbit(t,out){
   const th=t*.06+mx*.9,ph=.18-my*.5;
   out.set(C.x+Math.sin(th)*Math.cos(ph)*D,C.y+Math.sin(ph)*D,C.z+Math.cos(th)*Math.cos(ph)*D);return out;
 }
+// Smoothing the scroll position, not the camera position, keeps the camera on its route:
+// chasing a point in a straight line cut the bends and left the artery on every fast swipe.
+let sy=scrollY;
 function target(t){
-  const y=scrollY;
+  const y=sy;
   if(y<M.heroEnd){phase='orbit';inside01=0;orbit(t,tPos);tLook.copy(LOOK0);return}
   if(y<M.diveEnd){
     phase='dive';const s=ease(cl((y-M.heroEnd)/(M.diveEnd-M.heroEnd)));
     const O=orbit(t,vO),q=1-s;
     tPos.set(0,0,0).addScaledVector(O,q*q).addScaledVector(E0,2*q*s).addScaledVector(S0,s*s);
-    tLook.copy(LOOK0).lerp(AHEAD0,s);inside01=cl((s-.75)/.25);return;
+    tLook.copy(LOOK0).lerp(AHEAD0,s);inside01=sst(.8,.98,s);return;
   }
   if(y<M.insideEnd){
     phase='inside';inside01=1;cathT=cl((y-M.diveEnd)/(M.insideEnd-M.diveEnd))*.9;
     atInto(cathT,LP,tPos);atInto(cathT+.02,LP,tLook);return;
   }
   phase='exit';const s=ease(cl((y-M.insideEnd)/(M.exitEnd-M.insideEnd)));
-  atInto(.9,LP,tPos).lerp(W_EXIT,s);atInto(.92,LP,tLook).lerp(C,s);inside01=1-cl(s/.25);
+  atInto(.9,LP,tPos).lerp(W_EXIT,s);atInto(.92,LP,tLook).lerp(C,s);inside01=1-sst(0,.1,s);
   U.uFill.value=s;U.uDim.value=s*.5;
 }
 
@@ -933,24 +966,30 @@ function drawEcg(t){
 const clock=new THREE.Clock();
 let ftAcc=0,ftN=0,ftT=0;
 if(!useBloom)U.uGain.value=1.7;
-let ftLong=0,warm=0,okWins=0,badWins=0,ceiling=1,recovered=false;
+let ftLong=0,warm=0,okWins=0,badWins=0,ceiling=1,recovered=false,base=1/60,probe=0;
 function adapt(raw){
   if(warm<1.5){warm+=raw;return}                 // ignore start-up and shader compiles
-  ftAcc+=raw;ftN++;ftT+=raw;if(raw>.022)ftLong++;  // a frame that missed a 60 Hz vsync
+  ftAcc+=raw;ftN++;ftT+=raw;if(raw>base*1.32)ftLong++;  // a frame that missed its vsync
   if(ftT<.5)return;
   const avg=ftAcc/ftN,longR=ftLong/ftN;ftAcc=ftN=ftT=ftLong=0;
   const was=dprScale;
   // only sustained slowness counts: three bad half-second windows in a row, not a hitch from scrolling or a video starting
   // Keep the glow at every adaptive resolution.
-  if(avg>.0185||longR>.12){
+  // Fewer pixels and not a bit faster: the browser caps the frame rate (iOS low power mode, for one).
+  // Take the cap as the new normal and give the sharpness back.
+  if(probe&&dprScale<.78){
+    const capped=avg>probe*.93&&longR>.5;probe=0;
+    if(capped&&avg<.045){base=avg;dprScale=ceiling;badWins=okWins=0;resize();return}
+  }
+  if(avg>base*1.11||longR>.12){
     okWins=0;
     if(++badWins>=3){
       badWins=0;
       // a level that struggles again after we climbed back to it becomes the ceiling
-      if(dprScale>.6){if(recovered)ceiling=Math.min(ceiling,dprScale-.01);recovered=false;dprScale=Math.max(.6,dprScale-.12)}
+      if(dprScale>.6){if(recovered)ceiling=Math.min(ceiling,dprScale-.01);recovered=false;dprScale=Math.max(.6,dprScale-.12);if(base<.02&&!probe)probe=avg}
     }
   }else{
-    badWins=0;
+    badWins=0;probe=0;
     // ~4 s of clean frames: step back up, but never to a level that already struggled
     if(longR===0&&++okWins>=8&&dprScale<ceiling){okWins=0;dprScale=Math.min(ceiling,dprScale+.06);recovered=true}
   }
@@ -965,23 +1004,24 @@ function render(){
   settled=false;
   if(!Q.has('dpr'))adapt(Math.min(raw,.1));
   const dt=Math.min(.05,raw),t=U.uTime.value+=dt;
-  mx+=(mouse.x-mx)*.04;my+=(mouse.y-my)*.04;
-  const dy=scrollY-lastY;lastY=scrollY;vel+=(Math.abs(dy)/Math.max(dt,.001)-vel)*.08;
+  {const e=1-Math.pow(.96,dt*60);mx+=(mouse.x-mx)*e;my+=(mouse.y-my)*e}
+  // per-frame easing factors are given for 60 Hz and scaled to the real frame time
+  const ez=k=>1-Math.pow(1-k,dt*60);
+  const goal=Math.max(0,scrollY),was=sy;lastY=scrollY;
+  sy+=(goal-sy)*(SNAP?1:ez(.12));if(Math.abs(goal-sy)<.3)sy=goal;
+  vel+=(Math.abs(sy-was)/Math.max(dt,.001)-vel)*ez(.08);
   target(t);
-  if(first){camPos.copy(tPos);camLook.copy(tLook);first=false}
-  const k=SNAP?1:(phase==='inside'?.16:.08);
-  camPos.lerp(tPos,k);camLook.lerp(tLook,k);
+  camPos.copy(tPos);camLook.copy(tLook);
   camera.position.copy(camPos);camera.lookAt(camLook);
   const fovT=(phase==='inside'?72:52)+Math.min(22,vel*.012);
-  camera.fov+=(fovT-camera.fov)*.08;camera.updateProjectionMatrix();
+  camera.fov+=(fovT-camera.fov)*ez(.08);camera.updateProjectionMatrix();
   // on wide screens the heart stands to the right of the name; the lens shift fades out as the dive starts
-  side+=((phase==='orbit'?SIDE:0)-side)*(SNAP?1:.05);camera.projectionMatrix.elements[8]=-side;
+  side+=((phase==='orbit'?SIDE:0)-side)*(SNAP?1:ez(.05));camera.projectionMatrix.elements[8]=-side;
 
-  U.uInside.value+=(inside01-U.uInside.value)*(SNAP?1:.1);
-  if(Math.abs(inside01-U.uInside.value)<1e-5)U.uInside.value=inside01;
+  U.uInside.value=inside01;
   U.uFog.value=.00045+U.uInside.value*.0065;
   bloomStrength=bloomBase*(1-.68*U.uInside.value);
-  if(phase!=='exit'){U.uFill.value*=.96;U.uDim.value*=.9}
+  if(phase!=='exit'){U.uFill.value*=Math.pow(.96,dt*60);U.uDim.value*=Math.pow(.9,dt*60)}
   PU.uOp.value=U.uInside.value;SU.uOp.value=.6*(1-U.uInside.value);
   const wireOp=wire.material.uniforms.uOp.value=U.uInside.value*.6;
   particles.visible=PU.uOp.value>.01;scatter.visible=SU.uOp.value>.01;wire.visible=wireOp>.01;
@@ -998,8 +1038,8 @@ function render(){
     pg.attributes.position.needsUpdate=true;
   }
   // heartbeat, locked to the ECG: the atria on the P wave, the ventricles right after the R peak
-  const ph=(t*1.2)%1,sy=(ph-.24+1)%1,at=(ph-.1)/.07,out=1-U.uInside.value;
-  U.uBeat.value=sst(0,.17,sy)*(1-sst(.27,.62,sy))*out;U.uAtr.value=Math.exp(-at*at)*out;
+  const ph=(t*1.2)%1,sys=(ph-.24+1)%1,at=(ph-.1)/.07,out=1-U.uInside.value;
+  U.uBeat.value=sst(0,.17,sys)*(1-sst(.27,.62,sys))*out;U.uAtr.value=Math.exp(-at*at)*out;
   heart.visible=U.uInside.value<.98;
   // HUD
   const on=phase==='inside'||(phase==='dive'&&inside01>.5);
@@ -1011,8 +1051,7 @@ function render(){
     if(ecgWidth&&(ecgTick^=1))drawEcg(t);   // the trace is readable at 30 fps; halves the 2D canvas uploads
   }
   paint();
-  if(phase==='exit'&&U.uFill.value===1&&U.uInside.value===0&&
-     camPos.distanceToSquared(tPos)<1e-6&&camLook.distanceToSquared(tLook)<1e-6&&
+  if(phase==='exit'&&U.uFill.value===1&&U.uInside.value===0&&sy===goal&&
      Math.abs(camera.fov-52)<.001&&t-Math.max(inj.x,inj.y,inj.z,inj.w)>8)settled=true;
 }
 
@@ -1031,18 +1070,21 @@ async function warmUp(){
 resize();
 const w0=innerWidth,h0=innerHeight;
 await warmUp();
-if(w0!==innerWidth||h0!==innerHeight)resize();   // the window changed while the shaders compiled
+if(w0!==innerWidth||(!window.__vh&&h0!==innerHeight))resize();   // the window changed while the shaders compiled
+camera.position.copy(S0);camera.lookAt(AHEAD0);U.uInside.value=.5;wire.visible=particles.visible=scatter.visible=true;
+paint();U.uInside.value=0;
 if(reduce){
   U.uFill.value=1;
   const t=0;orbit(t,camera.position);const still=()=>{camera.lookAt(C);camera.projectionMatrix.elements[8]=-SIDE;paint()};still();
-  addEventListener('resize',()=>{resize();still()});
+  addEventListener('resize',()=>{if(window.__vh&&innerWidth===VW)return;resize();still()});
 }else{
   // Mobile browser chrome can emit a resize on every frame of a swipe.
   // Update the projection immediately but allocate buffers only once at rest.
   let resizeTimer;
   addEventListener('resize',()=>{
+    if(window.__vh&&innerWidth===VW)return;   // only a browser bar moved
     settled=false;
-    camera.aspect=innerWidth/innerHeight;measure();
+    fit();lens();measure();
     clearTimeout(resizeTimer);
     resizeTimer=setTimeout(resize,120);
   });
