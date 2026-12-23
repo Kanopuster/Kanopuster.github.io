@@ -682,7 +682,7 @@ const vesselMat=new THREE.ShaderMaterial({
       }
       // seen from outside: an X-ray hologram, bright at the silhouette
       if(uInside<1.){
-        float f=1.-abs(dot(normalize(vN),normalize(-vV))),fr=pow(max(f,0.),2.4);
+        float f=1.-abs(dot(vN/max(length(vN),1e-4),vV/max(length(vV),1e-3))),fr=pow(max(f,0.),2.4);
         vec3 outC=vec3(.42,.58,.78)*(fr*.6+.025);
         outC+=vec3(1.,.60,.21)*c*(.08+.5*fr);
         outC+=vec3(1.,.9,.72)*h*1.6*(.25+fr);
@@ -690,8 +690,8 @@ const vesselMat=new THREE.ShaderMaterial({
       }
       if(uInside>0.){
         // seen from inside: dark wall, thin glowing rings that recede into the fog
-        float ring=pow(.5+.5*sin(vD*.29-uTime*1.6),36.);
-        float ring2=pow(.5+.5*sin(vD*.071+1.3),60.);
+        float ring=pow(max(0.,.5+.5*sin(vD*.29-uTime*1.6)),36.);
+        float ring2=pow(max(0.,.5+.5*sin(vD*.071+1.3)),60.);
         vec3 inC=vec3(.012,.018,.03)+vec3(1.,.58,.22)*ring*.5+vec3(.55,.75,1.)*ring2*.55;
         inC+=vec3(1.,.62,.22)*c*.08+vec3(1.,.9,.72)*h*.5;
         col=mix(col,inC,uInside);
@@ -733,7 +733,7 @@ const heart=new THREE.Mesh(heartGeo,new THREE.ShaderMaterial({uniforms:U,transpa
     void main(){vec4 mv=modelViewMatrix*vec4(pulse(position),1.);vV=mv.xyz;vN=normalize(normalMatrix*normal);gl_Position=projectionMatrix*mv;}`,
   fragmentShader:`uniform float uInside;uniform float uFog;uniform float uDim;uniform float uGain;uniform float uBeat;varying vec3 vN;varying vec3 vV;
     void main(){
-      float d=length(vV),f=1.-abs(dot(normalize(vN),vV/d));
+      float d=max(length(vV),1e-3),f=max(0.,1.-abs(dot(vN/max(length(vN),1e-4),vV/d)));   // never negative: pow() would give NaN
       vec3 col=vec3(.34,.50,.72)*(.006+.20*pow(f,3.6))*(1.+.4*uBeat);
       gl_FragColor=vec4(col*exp(-d*uFog)*smoothstep(80.,700.,d)*(1.-uInside)*(1.-uDim)*uGain,1.);}`}));
 tree.add(heart);
@@ -803,10 +803,13 @@ function shader(uniforms,fragmentShader){
     fragmentShader:'varying vec2 vUv;\n'+fragmentShader
   });
 }
+const GLOW_MAX=3;   // the brightest light the bloom may pick up
 const extract=shader({src:{value:color.texture}},`
   uniform sampler2D src;
   void main(){
     vec3 c=texture2D(src,vUv).rgb;
+    float peak=max(c.r,max(c.g,c.b));
+    c=peak>=0.&&peak<1000.?c*min(1.,${GLOW_MAX.toFixed(1)}/max(peak,1e-4)):vec3(0.);   // NaN and Inf fail both tests
     gl_FragColor=vec4(c*smoothstep(.05,.06,dot(c,vec3(.299,.587,.114))),1.);
   }`);
 
@@ -839,7 +842,9 @@ const output=shader({src:{value:color.texture},glow:{value:levels[0].x.texture},
   uniform sampler2D src,glow;
   uniform float strength;
   void main(){
-    gl_FragColor=vec4(texture2D(src,vUv).rgb+strength*texture2D(glow,vUv).rgb,1.);
+    vec3 c=texture2D(src,vUv).rgb;float peak=max(c.r,max(c.g,c.b));
+    if(!(peak>=0.&&peak<1000.))c=vec3(0.);
+    gl_FragColor=vec4(c+strength*texture2D(glow,vUv).rgb,1.);
     #include <colorspace_fragment>
     gl_FragColor.rgb=min(gl_FragColor.rgb,1.)*(1.-.6*clamp((length((vUv-.5)/vec2(1.2,.9))-.45)/.55,0.,1.));   // vignette, same curve as the CSS fallback
   }`);
