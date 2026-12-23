@@ -4,12 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Iusup Abduliaparov, C# / Unity simulation engineer</title>
-<meta name="description" content="C# / Unity simulation engineer in Milan. I build the software inside a coronary angiography training simulator. Previously co-founded Aviana Studios and shipped nine WebGL games, one played by nearly 10M people.">
+<meta name="description" content="C# / Unity simulation engineer in Milan. I build the software inside a coronary angiography training simulator. Previously co-founded Aviana Studios and shipped nine WebGL games, one played by more than 13M people.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Iusup Abduliaparov, C# / Unity simulation engineer">
 <meta property="og:description" content="Scroll and the catheter goes in. Medical training simulation, real-time 3D and physics in Unity.">
 <meta property="og:url" content="https://kanopuster.github.io/">
-<meta property="og:image" content="https://kanopuster.github.io/media/angio.png">
+<meta property="og:image" content="https://kanopuster.github.io/media/og-simulator.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#04060a">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2304060a'/%3E%3Cpath d='M10 4c0 9 3 9 6 13s2 7 2 11M16 17c3-2 6-2 8-6' fill='none' stroke='%23ffb84d' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
@@ -141,16 +142,18 @@ main,footer,.nav{position:relative;z-index:2}
 .card h2{font-weight:700;font-size:clamp(34px,4vw,56px);line-height:1.02;letter-spacing:-.034em}
 .card h2+p{margin-top:12px;color:var(--muted);font-size:17.5px}
 .film{margin-top:22px;border-radius:16px;overflow:hidden;background:#000;border:1px solid var(--hair)}
-.film video,.film img{width:100%;aspect-ratio:16/10;object-fit:cover}
+.film video,.film img{width:100%;aspect-ratio:4/3;object-fit:cover}
 .specs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 24px;margin-top:24px}
 .specs dt{font-family:var(--display);font-weight:600;font-size:19px;letter-spacing:-.018em}
 .specs dd{color:var(--muted);font-size:15px;margin-top:3px}
 .stack{margin-top:20px;font-size:14.5px;color:var(--muted)}
 .stack b{color:var(--ink);font-weight:500}
+.card h2+p+.game{margin-top:26px}
 .game+.game{margin-top:30px;padding-top:30px;border-top:1px solid var(--hair)}
 .game .row{display:grid;grid-template-columns:132px minmax(0,1fr);gap:18px;align-items:start}
 .game .thumb{border-radius:12px;overflow:hidden;aspect-ratio:1;background:#0c1118}
 .game .thumb>*{width:100%;height:100%;object-fit:cover}
+.game .cover{width:100%;height:auto;border-radius:16px;border:1px solid var(--hair);margin-bottom:18px}
 .game h3{font-weight:700;font-size:22px;letter-spacing:-.022em;line-height:1.15}
 .game .from{font-size:13.5px;color:var(--muted);margin-top:2px}
 .game p{color:var(--muted);font-size:15px;margin-top:8px}
@@ -297,12 +300,12 @@ footer a{text-decoration:none}
         <p class="label">Depth 0 to 30 mm · in development</p>
         <h2 class="scr">Inside the simulator</h2>
         <p>A commercial coronary angiography trainer for a large international medical company. I write the Unity software behind it.</p>
-        <figure class="film"><video data-rate="1.25" data-src="media/angio.mp4" data-poster="media/angio.png" muted loop playsinline preload="none" aria-label="X-ray-style view of a catheter and contrast flow in the simulator"></video></figure>
+        <figure class="film"><video data-src="media/angio-web.mp4" data-poster="media/angio-poster.webp" muted loop playsinline preload="none" aria-label="X-ray-style view of the iliac arteries in the simulator: contrast flows past a deployed stent"></video></figure>
         <dl class="specs">
           <div><dt>Hardware</dt><dd>Device detection, live control data, calibration, catheter and guidewire motion in sync with the unit.</dd></div>
           <div><dt>Imaging</dt><dd>X-ray-style rendering with contrast flow, DSA road-mapping, breathing and heartbeat.</dd></div>
           <div><dt>Physics</dt><dd>Catheters, guidewires, balloons and stents that react to bends, branches and narrowing.</dd></div>
-          <div><dt>Cases</dt><dd>Stenosis navigation, angioplasty, stent placement.</dd></div>
+          <div><dt>Cases</dt><dd>Stenosis navigation, angioplasty and stent placement, from coronary to carotid and iliac arteries.</dd></div>
         </dl>
         <p class="stack"><b>Built with</b> Unity, C#, URP, ShaderLab / HLSL, Burst, Windows</p>
       </article>
@@ -314,20 +317,18 @@ footer a{text-decoration:none}
         <h2 class="scr">Games that shipped</h2>
         <p>Three projects from the studio I co-founded. Numbers from production builds.</p>
         <div class="game">
-          <div class="row">
-            <div class="thumb"><img src="media/thumb-megaramp.webp" width="132" height="132" alt="Mega Ramp Stunt" loading="lazy" decoding="async"></div>
-            <div>
-              <h3>Mega Ramp Stunt</h3><p class="from">Live, web and Android</p>
-              <p>A <b>custom Rigidbody controller</b> replaced the joint-based prototype, then build and frame time were cut until it ran on low-end phones.</p>
-            </div>
-          </div>
+          <img class="cover" src="media/megaramp-cover.webp" width="1200" height="675" alt="Mega Ramp Stunt: three sports cars racing down a giant ramp above a city" loading="lazy" decoding="async">
+            <h3>Mega Ramp Stunt</h3><p class="from">Live on YouTube Playables, Playgama and Yandex Games</p>
+            <p>A <b>custom Rigidbody controller</b> replaced the joint-based prototype, then build and frame time were cut until it ran on low-end phones.</p>
           <dl class="nums">
-            <div><dt data-odo="~10M">~10M</dt><dd>players</dd></div>
-            <div><dt data-odo="40k">40k</dt><dd>peak DAU</dd></div>
+            <div><dt data-odo="13M+">13M+</dt><dd>players</dd></div>
+            <div><dt data-odo="150k">150k</dt><dd>peak DAU</dd></div>
             <div><dt>100<small>to</small><span data-odo="20">20</span></dt><dd>MB WebGL build</dd></div>
             <div><dt>15<small>to</small><span data-odo="60">60</span></dt><dd>FPS, low-end Android</dd></div>
           </dl>
-          <a class="chip" href="https://playgama.com/game/mega-ramp-stunt" target="_blank" rel="noopener">Play in the browser <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"/></svg></a>
+          <a class="chip" href="https://www.youtube.com/playables/Ugkx6RNlniogp5N9z27chJ0VvrmvrcPQKXaW" target="_blank" rel="noopener">Play on YouTube <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"/></svg></a>
+          <a class="chip" href="https://playgama.com/game/mega-ramp-stunt" target="_blank" rel="noopener">Play on Playgama <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"/></svg></a>
+          <a class="chip" href="https://yandex.ru/games/app/mega-triuk-na-lambe-289200" target="_blank" rel="noopener">Play on Yandex Games <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"/></svg></a>
         </div>
         <div class="game">
           <div class="row">
@@ -345,14 +346,14 @@ footer a{text-decoration:none}
         </div>
         <div class="game">
           <div class="row">
-            <div class="thumb"><img src="media/thumb-obby.webp" width="132" height="132" alt="Obby Island" loading="lazy" decoding="async"></div>
+            <div class="thumb"><img src="media/thumb-obby.webp" width="132" height="132" alt="Build Island" loading="lazy" decoding="async"></div>
             <div>
               <h3>Nine games, one codebase</h3><p class="from">Live, Playgama and Yandex Games</p>
               <p>Nine standalone WebGL titles from a single Unity project, sharing <b>services, state machine and save layer</b>.</p>
             </div>
           </div>
-          <a class="chip" href="https://play.google.com/store/apps/details?id=obby.island.build&amp;hl=en" target="_blank" rel="noopener">Google Play <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"/></svg></a>
-          <a class="chip" href="https://playhop.com/developer/117274" target="_blank" rel="noopener">All WebGL games <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"/></svg></a>
+          <a class="chip" href="https://play.google.com/store/apps/details?id=obby.island.build&amp;hl=en" target="_blank" rel="noopener">Build Island on Google Play <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"/></svg></a>
+          <a class="chip" href="https://playhop.com/developer/117274" target="_blank" rel="noopener">Aviana on Playhop <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"/></svg></a>
         </div>
       </article>
     </section>
@@ -379,7 +380,7 @@ footer a{text-decoration:none}
             <p class="org">Aviana Studios, WebGL and mobile games</p>
             <ul>
               <li><b>Hired and led three programmers</b> and worked with the game designer and producer.</li>
-              <li><b>Shipped nine standalone WebGL titles</b> from a shared C# codebase; one reached nearly 10M players.</li>
+              <li><b>Shipped nine standalone WebGL titles</b> from a shared C# codebase; one has passed 13M players and peaked at 150k daily users.</li>
               <li><b>Ported Android games to WebGL</b> through one architecture for input, UI, saves and services.</li>
               <li><b>Cut a WebGL build from 100 MB to 20 MB</b> and took low-end Android from about 15 FPS to 60.</li>
             </ul>
