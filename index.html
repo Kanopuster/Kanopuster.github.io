@@ -153,7 +153,6 @@ main,footer,.nav{position:relative;z-index:2}
 .game .row{display:grid;grid-template-columns:132px minmax(0,1fr);gap:18px;align-items:start}
 .game .thumb{border-radius:12px;overflow:hidden;aspect-ratio:1;background:#0c1118}
 .game .thumb>*{width:100%;height:100%;object-fit:cover}
-.game .cover{width:100%;height:auto;border-radius:16px;border:1px solid var(--hair);margin-bottom:18px}
 .game h3{font-weight:700;font-size:22px;letter-spacing:-.022em;line-height:1.15}
 .game .from{font-size:13.5px;color:var(--muted);margin-top:2px}
 .game p{color:var(--muted);font-size:15px;margin-top:8px}
@@ -317,9 +316,13 @@ footer a{text-decoration:none}
         <h2 class="scr">Games that shipped</h2>
         <p>Three projects from the studio I co-founded. Numbers from production builds.</p>
         <div class="game">
-          <img class="cover" src="media/megaramp-cover.webp" width="1200" height="675" alt="Mega Ramp Stunt: three sports cars racing down a giant ramp above a city" loading="lazy" decoding="async">
-            <h3>Mega Ramp Stunt</h3><p class="from">Live on YouTube Playables, Playgama and Yandex Games</p>
-            <p>A <b>custom Rigidbody controller</b> replaced the joint-based prototype, then build and frame time were cut until it ran on low-end phones.</p>
+          <div class="row">
+            <div class="thumb"><img src="media/thumb-megaramp.webp" width="132" height="132" alt="Mega Ramp Stunt" loading="lazy" decoding="async"></div>
+            <div>
+              <h3>Mega Ramp Stunt</h3><p class="from">Live on YouTube Playables, Playgama and Yandex Games</p>
+              <p>A <b>custom Rigidbody controller</b> replaced the joint-based prototype, then build and frame time were cut until it ran on low-end phones.</p>
+            </div>
+          </div>
           <dl class="nums">
             <div><dt data-odo="13M+">13M+</dt><dd>players</dd></div>
             <div><dt data-odo="150k">150k</dt><dd>peak DAU</dd></div>
